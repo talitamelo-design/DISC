@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação Comportamental DISC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-bg: #F7F6F3;
+    --c-surface: #FFFFFF;
+    --c-border: #E4E2DC;
+    --c-border-md: #CCC9BE;
+    --c-text: #1A1916;
+    --c-text-2: #5A5850;
+    --c-text-3: #8C8A82;
+    --c-purple: #534AB7;
+    --c-purple-light: #EEEDFE;
+    --c-purple-dark: #3C3489;
+    --c-D: #D85A30;
+    --c-D-light: #FAECE7;
+    --c-D-dark: #7A2F12;
+    --c-I: #C47B0A;
+    --c-I-light: #FEF3DC;
+    --c-I-dark: #7A4C06;
+    --c-S: #1D9E75;
+    --c-S-light: #E1F5EE;
+    --c-S-dark: #085041;
+    --c-C: #534AB7;
+    --c-C-light: #EEEDFE;
+    --c-C-dark: #26215C;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--c-bg);
+    color: var(--c-text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    text-align: center;
+    padding: 2.5rem 2rem 2rem;
+    background: var(--c-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--c-border);
+    margin-bottom: 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--c-D) 0%, var(--c-I) 33%, var(--c-S) 66%, var(--c-C) 100%);
+  }
+  .disc-logo {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+  }
+  .disc-logo span {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    color: #fff;
+  }
+  .site-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--c-text);
+    margin-bottom: 0.5rem;
+  }
+  .site-header p {
+    font-size: 14px;
+    color: var(--c-text-2);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Pages ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    color: var(--c-text);
+  }
+  .card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--c-text);
+  }
+
+  /* ── Form fields ── */
+  .field { margin-bottom: 1.1rem; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-text-2);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    border: 1px solid var(--c-border-md);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--c-text);
+    background: var(--c-bg);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--c-purple); }
+  .err { font-size: 12px; color: #c0392b; margin-top: 4px; display: none; }
+
+  /* ── Progress ── */
+  .prog-wrap { margin-bottom: 1.5rem; }
+  .prog-track {
+    height: 5px;
+    background: var(--c-border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--c-purple);
+    transition: width 0.4s ease;
+  }
+  .prog-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .prog-meta span { font-size: 12px; color: var(--c-text-3); }
+
+  /* ── Step dots ── */
+  .dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-border-md);
+    transition: all 0.2s;
+  }
+  .dot.done { background: var(--c-purple); opacity: 0.45; }
+  .dot.active { background: var(--c-purple); width: 20px; border-radius: 4px; }
+
+  /* ── Question cards ── */
+  .q-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--c-text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--c-text);
+    margin-bottom: 1rem;
+    line-height: 1.55;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 480px) { .opts { grid-template-columns: 1fr; } }
+  .opt {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 10px 13px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--c-text);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.45;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover { border-color: var(--c-purple); background: var(--c-purple-light); }
+  .opt.sel { background: var(--c-purple-light); border-color: var(--c-purple); color: var(--c-purple-dark); }
+  .opt-lbl {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    color: var(--c-text-3);
+  }
+  .opt.sel .opt-lbl { color: var(--c-purple); }
+
+  /* ── Nav buttons ── */
+  .nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 1.5rem;
+    align-items: center;
+  }
+  .btn {
+    border: 1px solid var(--c-border-md);
+    background: transparent;
+    color: var(--c-text);
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--c-bg); border-color: var(--c-text-3); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--c-purple);
+    border-color: var(--c-purple);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--c-purple-dark); border-color: var(--c-purple-dark); }
+
+  /* ── Report ── */
+  .report-header {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .report-meta { font-size: 13px; color: var(--c-text-3); margin-top: 4px; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .bar-lbl { font-size: 14px; font-weight: 500; min-width: 90px; }
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    overflow: hidden;
+  }
+  .bar-fill { height: 10px; border-radius: 5px; }
+  .bar-pct { font-size: 13px; font-weight: 500; min-width: 40px; text-align: right; }
+
+  .profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    border: 1px solid;
+  }
+  .pill-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+  .desc-text {
+    font-size: 14px;
+    color: var(--c-text-2);
+    line-height: 1.75;
+  }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }
+  .tag {
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 50px;
+    border: 1px solid var(--c-border);
+    background: var(--c-bg);
+    color: var(--c-text-2);
+  }
+  .tag-green { background: #E1F5EE; color: #085041; border-color: #9FE1CB; }
+  .tag-amber { background: #FEF3DC; color: #7A4C06; border-color: #FAC775; }
+  .tag-blue  { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+
+  .divider {
+    height: 1px;
+    background: var(--c-border);
+    margin: 1rem 0;
+  }
+
+  .insight-box {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    color: var(--c-text-2);
+    line-height: 1.7;
+    margin-top: 0.75rem;
+  }
+
+  .print-btn-row {
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--c-text-3);
+    margin-top: 2rem;
+    line-height: 1.6;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .nav, .print-btn-row { display: none !important; }
+    .card, .q-card, .report-header { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Header -->
+  <div class="site-header">
+    <div class="disc-logo">
+      <span style="background:var(--c-D)">D</span>
+      <span style="background:var(--c-I)">I</span>
+      <span style="background:var(--c-S)">S</span>
+      <span style="background:var(--c-C)">C</span>
+    </div>
+    <h1>Avaliação comportamental DISC</h1>
+    <p>Responda com sinceridade — não há respostas certas ou erradas. Escolha a opção que melhor descreve como você age na maioria das situações de trabalho.</p>
+  </div>
+
+  <!-- PAGE: Info -->
+  <div id="page-info" class="page active">
+    <div class="card">
+      <h2>Identificação</h2>
+      <div class="field">
+        <label>Nome completo *</label>
+        <input id="inp-nome" type="text" placeholder="Digite seu nome completo">
+        <div class="err" id="err-nome">Por favor, preencha seu nome.</div>
+      </div>
+      <div class="field">
+        <label>Cargo ou vaga pretendida</label>
+        <input id="inp-cargo" type="text" placeholder="Ex.: Analista Comercial, Gerente de Projetos…">
+      </div>
+      <div class="field">
+        <label>Data de realização</label>
+        <input id="inp-data" type="text" readonly>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--c-purple-light);border-color:#AFA9EC">
+      <h3 style="color:var(--c-purple-dark)">Como funciona?</h3>
+      <p style="font-size:13px;color:var(--c-purple-dark);line-height:1.7">São <strong>28 questões</strong> divididas em grupos de 4. Para cada questão, escolha <strong>apenas uma</strong> opção — a que mais reflete seu comportamento habitual. Ao final, você recebe um <strong>relatório completo</strong> com seu perfil DISC.</p>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-primary" onclick="startTest()">Começar avaliação →</button>
+    </div>
+  </div>
+
+  <!-- PAGE: Questions -->
+  <div id="page-questions" class="page">
+    <div class="dots" id="dots"></div>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+      <div class="prog-meta">
+        <span id="prog-lbl">0 de 28 respondidas</span>
+        <span id="prog-pct">0%</span>
+      </div>
+    </div>
+    <div id="q-container"></div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="prevBlock()" disabled>← Anterior</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextBlock()">Próxima →</button>
+    </div>
+  </div>
+
+  <!-- PAGE: Report -->
+  <div id="page-report" class="page">
+    <div id="report-out"></div>
+  </div>
+
+</div>
+
+<script>
+const Q=[
+  {t:"Ao iniciar um projeto, você tende a...",o:[{l:"D",v:"Tomar a liderança e agir rapidamente"},{l:"I",v:"Entusiasmar a equipe com novas ideias"},{l:"S",v:"Garantir que todos estejam alinhados"},{l:"C",v:"Planejar cada etapa antes de começar"}]},
+  {t:"Em situações de conflito, você costuma...",o:[{l:"D",v:"Confrontar diretamente e buscar resolução rápida"},{l:"I",v:"Usar o humor para aliviar a tensão"},{l:"S",v:"Ouvir todas as partes e buscar harmonia"},{l:"C",v:"Analisar os fatos antes de reagir"}]},
+  {t:"As pessoas ao seu redor descrevem você como...",o:[{l:"D",v:"Determinado e direto"},{l:"I",v:"Animado e persuasivo"},{l:"S",v:"Paciente e confiável"},{l:"C",v:"Preciso e analítico"}]},
+  {t:"Quando recebe uma tarefa nova, você prefere...",o:[{l:"D",v:"Ter liberdade para decidir como fazer"},{l:"I",v:"Trabalhar com outras pessoas no processo"},{l:"S",v:"Ter instruções claras e passo a passo"},{l:"C",v:"Ter acesso a dados e referências para pesquisar"}]},
+  {t:"Seu maior ponto forte no trabalho é...",o:[{l:"D",v:"Alcançar resultados de forma rápida"},{l:"I",v:"Motivar e influenciar as pessoas"},{l:"S",v:"Criar estabilidade e consistência"},{l:"C",v:"Garantir qualidade e precisão"}]},
+  {t:"Em uma reunião de equipe, você tende a...",o:[{l:"D",v:"Puxar as decisões e ir ao ponto"},{l:"I",v:"Animar o grupo e gerar engajamento"},{l:"S",v:"Ouvir com atenção antes de falar"},{l:"C",v:"Fazer perguntas criteriosas antes de concordar"}]},
+  {t:"Quando algo dá errado, sua primeira reação é...",o:[{l:"D",v:"Agir imediatamente para corrigir"},{l:"I",v:"Conversar com alguém para procurar soluções"},{l:"S",v:"Manter a calma e evitar decisões precipitadas"},{l:"C",v:"Investigar a causa antes de agir"}]},
+  {t:"Você se sente mais energizado quando...",o:[{l:"D",v:"Supera um desafio difícil"},{l:"I",v:"Está em interação com pessoas"},{l:"S",v:"Ajuda alguém a resolver um problema"},{l:"C",v:"Conclui uma análise complexa com exatidão"}]},
+  {t:"Na sua comunicação, você tende a ser...",o:[{l:"D",v:"Direto e objetivo"},{l:"I",v:"Expressivo e entusiasmado"},{l:"S",v:"Gentil e cuidadoso com as palavras"},{l:"C",v:"Formal e preciso"}]},
+  {t:"Diante de mudanças, você costuma...",o:[{l:"D",v:"Abraçar se trouxer resultados melhores"},{l:"I",v:"Empolgar-se com as novas possibilidades"},{l:"S",v:"Preferir adaptar-se gradualmente"},{l:"C",v:"Questionar antes de aceitar"}]},
+  {t:"Sua maior dificuldade no trabalho tende a ser...",o:[{l:"D",v:"Ser paciente com processos lentos"},{l:"I",v:"Manter foco nos detalhes"},{l:"S",v:"Lidar com confrontos diretos"},{l:"C",v:"Tomar decisões com informações incompletas"}]},
+  {t:"Ao dar feedback, você tende a...",o:[{l:"D",v:"Ser direto, mesmo que seja duro"},{l:"I",v:"Motivar e enaltecer os pontos positivos"},{l:"S",v:"Ser cuidadoso para não magoar"},{l:"C",v:"Basear no desempenho com dados concretos"}]},
+  {t:"Você prefere ambientes de trabalho...",o:[{l:"D",v:"Dinâmicos, com metas desafiadoras"},{l:"I",v:"Colaborativos e socialmente ativos"},{l:"S",v:"Estáveis, com rotina e previsibilidade"},{l:"C",v:"Organizados, com processos bem definidos"}]},
+  {t:"Ao tomar decisões importantes, você...",o:[{l:"D",v:"Decide com rapidez e confia no instinto"},{l:"I",v:"Consulta outras pessoas e ouve opiniões"},{l:"S",v:"Pondera bastante antes de decidir"},{l:"C",v:"Reúne o máximo de dados antes de concluir"}]},
+  {t:"Você acredita que resultados são obtidos...",o:[{l:"D",v:"Por ação rápida e determinação"},{l:"I",v:"Pela colaboração e motivação das pessoas"},{l:"S",v:"Por consistência e comprometimento"},{l:"C",v:"Por planejamento rigoroso e execução cuidadosa"}]},
+  {t:"Quando lida com erros alheios, você...",o:[{l:"D",v:"Exige correção imediata"},{l:"I",v:"Tenta motivar a pessoa a melhorar"},{l:"S",v:"Oferece suporte para que ela se recupere"},{l:"C",v:"Analisa o que levou ao erro para prevenir futuras falhas"}]},
+  {t:"Seu estilo de liderança é mais...",o:[{l:"D",v:"Autoritativo, foca em resultados"},{l:"I",v:"Inspirador, foca em engajamento"},{l:"S",v:"Apoiador, foca no bem-estar da equipe"},{l:"C",v:"Consultivo, foca em processos e qualidade"}]},
+  {t:"Quando está sob pressão, você tende a...",o:[{l:"D",v:"Intensificar o ritmo e empurrar mais"},{l:"I",v:"Buscar apoio e conversar com colegas"},{l:"S",v:"Manter a calma e continuar no ritmo"},{l:"C",v:"Revisar o planejamento e ajustar a estratégia"}]},
+  {t:"Seu jeito de aprender mais rápido é...",o:[{l:"D",v:"Fazendo e aprendendo com a prática"},{l:"I",v:"Discutindo e trocando experiências"},{l:"S",v:"Observando e praticando com calma"},{l:"C",v:"Estudando profundamente antes de executar"}]},
+  {t:"Você valoriza mais em um colega de trabalho...",o:[{l:"D",v:"Produtividade e capacidade de entrega"},{l:"I",v:"Energia positiva e habilidade de relacionamento"},{l:"S",v:"Lealdade e confiabilidade"},{l:"C",v:"Competência técnica e atenção aos detalhes"}]},
+  {t:"Em um projeto em grupo, seu papel costuma ser...",o:[{l:"D",v:"Definir metas e delegar tarefas"},{l:"I",v:"Conectar as pessoas e gerar entusiasmo"},{l:"S",v:"Garantir que todos estejam bem e executar o combinado"},{l:"C",v:"Revisar o planejamento e garantir a qualidade"}]},
+  {t:"Você se sente mais incomodado quando...",o:[{l:"D",v:"Seu tempo é desperdiçado com ineficiências"},{l:"I",v:"O ambiente é frio e sem interação"},{l:"S",v:"Há conflitos ou falta de harmonia"},{l:"C",v:"Há erros ou falta de padrão"}]},
+  {t:"Na hora de apresentar uma ideia, você costuma...",o:[{l:"D",v:"Ser direto e focar nos resultados"},{l:"I",v:"Usar histórias e recursos visuais para engajar"},{l:"S",v:"Apresentar de forma calma e organizada"},{l:"C",v:"Apresentar com dados, gráficos e análise detalhada"}]},
+  {t:"Você considera que suas decisões são guiadas por...",o:[{l:"D",v:"Resultados e impacto"},{l:"I",v:"Intuição e conexão com as pessoas"},{l:"S",v:"Estabilidade e harmonia"},{l:"C",v:"Dados e raciocínio lógico"}]},
+  {t:"Quando assume uma responsabilidade, você...",o:[{l:"D",v:"Age com senso de urgência e foco"},{l:"I",v:"Motiva os outros a participarem junto"},{l:"S",v:"Cumpre com constância e dedicação silenciosa"},{l:"C",v:"Planeja cada detalhe para não errar"}]},
+  {t:"Você costuma se sentir mais satisfeito quando...",o:[{l:"D",v:"Supera metas difíceis"},{l:"I",v:"Influencia positivamente as pessoas ao redor"},{l:"S",v:"Apoia alguém que precisava de você"},{l:"C",v:"Entrega um trabalho com alta qualidade"}]},
+  {t:"Ao receber uma crítica, você tende a...",o:[{l:"D",v:"Ouvir, avaliar rapidamente e seguir em frente"},{l:"I",v:"Levar para o lado pessoal inicialmente, mas se recuperar"},{l:"S",v:"Refletir com cuidado e internalizar"},{l:"C",v:"Analisar racionalmente se a crítica é válida"}]},
+  {t:"Seu maior medo profissional é...",o:[{l:"D",v:"Perder o controle ou não atingir resultados"},{l:"I",v:"Ser ignorado ou rejeitado socialmente"},{l:"S",v:"Enfrentar conflitos ou mudanças bruscas"},{l:"C",v:"Cometer erros ou ser visto como incompetente"}]}
+];
+
+const PROF={
+  D:{name:"Dominância",color:"#D85A30",light:"#FAECE7",dark:"#7A2F12",
+    desc:"Perfil orientado a resultados, direto, decisivo e altamente competitivo. Age com rapidez, assume riscos calculados e prospera em ambientes desafiadores. Tem forte senso de urgência e não tolera ineficiência.",
+    strengths:["Liderança natural e senso de comando","Tomada de decisão ágil e assertiva","Foco intenso em resultados","Alta resiliência sob pressão","Iniciativa e proatividade acima da média"],
+    challenges:["Pode parecer impaciente ou abrupto","Dificuldade em ouvir perspectivas diferentes","Tende a ser controlador","Pode negligenciar detalhes importantes","Dificuldade com rotinas e processos lentos"],
+    env:"Ambientes dinâmicos com autonomia, metas desafiadoras e oportunidade de liderança. Não se adapta bem a microgerenciamento.",
+    roles:"Liderança executiva, vendas consultivas, empreendedorismo, gerência de projetos, desenvolvimento de negócios.",
+    interview:"Seja objetivo e vá direto ao ponto. Apresente desafios reais e oportunidade de crescimento. Dê autonomia e metas claras desde o início. Evite processos seletivos muito lentos ou com excesso de burocracia.",
+    onboard:"Defina metas concretas desde o primeiro dia. Evite microgerenciamento. Ofereça desafios progressivos e reconheça rapidamente as primeiras entregas."},
+  I:{name:"Influência",color:"#C47B0A",light:"#FEF3DC",dark:"#7A4C06",
+    desc:"Perfil comunicativo, entusiasta e naturalmente persuasivo. Constrói relações com facilidade, motiva as pessoas ao redor e se destaca onde há interação social. É criativo e otimista diante dos desafios.",
+    strengths:["Comunicação e oratória naturais","Alto poder de engajamento e persuasão","Criatividade e pensamento fora da caixa","Capacidade de networking e relacionamento","Entusiasmo e positividade contagiantes"],
+    challenges:["Pode ser disperso e impulsivo","Dificuldade com organização e detalhes","Pode evitar conversas difíceis","Tendência a superestimar capacidades","Sensível à rejeição ou crítica"],
+    env:"Ambientes colaborativos, criativos e com alta interação social. Precisa de reconhecimento e variedade nas atividades.",
+    roles:"Vendas, marketing, RH, treinamento e desenvolvimento, gestão de pessoas, comunicação, eventos.",
+    interview:"Crie um ambiente descontraído e acolhedor. Permita que o candidato se expresse livremente. Valorize suas histórias e exemplos de relacionamento. Apresente a cultura da empresa e as pessoas da equipe.",
+    onboard:"Apresente a equipe logo nos primeiros dias. Envolva-o em atividades coletivas. Reconheça publicamente suas primeiras contribuições e mantenha comunicação frequente."},
+  S:{name:"Estabilidade",color:"#1D9E75",light:"#E1F5EE",dark:"#085041",
+    desc:"Perfil paciente, confiável e genuinamente empático. Valoriza harmonia, estabilidade e cooperação. É o pilar silencioso das equipes — consistente, leal e sempre pronto para apoiar quem precisa.",
+    strengths:["Lealdade e confiabilidade excepcionais","Escuta ativa e empatia profunda","Trabalho consistente e de qualidade constante","Estabilidade emocional em situações tensas","Habilidade natural de suporte e mediação"],
+    challenges:["Resistência a mudanças rápidas e não planejadas","Dificuldade em estabelecer limites e dizer não","Pode evitar conflitos mesmo quando necessário","Tomada de decisão mais lenta por excesso de ponderação","Pode ser passivo em momentos que exigem posicionamento"],
+    env:"Ambientes estáveis, com processos definidos, clima de cooperação e previsibilidade. Valoriza relacionamentos de longo prazo.",
+    roles:"Atendimento ao cliente, suporte, recursos humanos, saúde, educação, operações, serviço social.",
+    interview:"Garanta um processo acolhedor e bem estruturado. Apresente a equipe e mostre o clima da empresa. Evite pressão excessiva ou perguntas muito confrontadoras. Valorize sua experiência em trabalho em equipe.",
+    onboard:"Faça uma integração gradual e bem planejada. Apresente todos os colegas. Explique processos detalhadamente. Evite mudanças bruscas nas primeiras semanas e ofereça suporte constante."},
+  C:{name:"Conformidade",color:"#534AB7",light:"#EEEDFE",dark:"#26215C",
+    desc:"Perfil analítico, criterioso e orientado à excelência. Segue processos, busca precisão em tudo que faz e toma decisões embasadas em dados. Entrega trabalhos de altíssima qualidade e se incomoda com erros.",
+    strengths:["Atenção excepcional a detalhes","Pensamento analítico e raciocínio lógico aguçado","Alta qualidade e confiabilidade nas entregas","Organização e capacidade de planejamento","Habilidade para identificar falhas e inconsistências"],
+    challenges:["Pode ser perfeccionista em excesso","Dificuldade em decidir sem informações completas","Pode ser visto como frio ou distante","Tende a ser inflexível com desvios de processo","Dificuldade com situações que exigem improvisos"],
+    env:"Ambientes organizados, com padrões claros, processos bem definidos e espaço para análise aprofundada.",
+    roles:"Financeiro, tecnologia da informação, engenharia, controle de qualidade, jurídico, pesquisa, auditoria e compliance.",
+    interview:"Forneça informações detalhadas sobre o processo seletivo. Permita tempo para reflexão antes de responder. Valorize a competência técnica. Evite decisões muito rápidas ou sem fundamentação.",
+    onboard:"Forneça toda a documentação e materiais de referência. Explique os processos com clareza. Dê espaço para análise antes de cobrar execução. Defina expectativas de qualidade com precisão."}
+};
+
+const BCOLORS={D:"#D85A30",I:"#C47B0A",S:"#1D9E75",C:"#534AB7"};
+
+let answers=new Array(28).fill(null);
+let cur=0;
+let nome="",cargo="";
+
+document.getElementById('inp-data').value=new Date().toLocaleDateString('pt-BR');
+
+function buildDots(){
+  const c=document.getElementById('dots');
+  c.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i===0?' active':'');
+    d.id='dot-'+i;
+    c.appendChild(d);
+  }
+}
+
+function updateDots(){
+  const page=Math.floor(cur/4);
+  for(let i=0;i<7;i++){
+    const d=document.getElementById('dot-'+i);
+    if(!d)continue;
+    d.className='dot'+(i<page?' done':i===page?' active':'');
+  }
+}
+
+function startTest(){
+  const n=document.getElementById('inp-nome').value.trim();
+  if(!n){document.getElementById('err-nome').style.display='block';return;}
+  document.getElementById('err-nome').style.display='none';
+  nome=n;
+  cargo=document.getElementById('inp-cargo').value.trim();
+  buildDots();
+  renderBlock();
+  showPage('page-questions');
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderBlock(){
+  const c=document.getElementById('q-container');
+  c.innerHTML='';
+  const s=cur, e=Math.min(cur+4,28);
+  for(let i=s;i<e;i++){
+    const q=Q[i];
+    const card=document.createElement('div');
+    card.className='q-card';
+    card.innerHTML=`<div class="q-num">Questão ${i+1} de 28</div>
+      <div class="q-text">${q.t}</div>
+      <div class="opts">${q.o.map(o=>`
+        <button class="opt${answers[i]===o.l?' sel':''}" onclick="pick(${i},'${o.l}',this)" data-qi="${i}" data-l="${o.l}">
+          <span class="opt-lbl">${o.l}</span>${o.v}
+        </button>`).join('')}
+      </div>`;
+    c.appendChild(card);
+  }
+  updateProgress();
+  updateDots();
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').textContent=cur+4>=28?'Ver resultado →':'Próxima →';
+}
+
+function pick(qi,letter,btn){
+  answers[qi]=letter;
+  document.querySelectorAll(`[data-qi="${qi}"]`).forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  updateProgress();
+}
+
+function updateProgress(){
+  const done=answers.filter(a=>a!==null).length;
+  const pct=Math.round(done/28*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=`${done} de 28 respondidas`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+function nextBlock(){
+  const e=Math.min(cur+4,28);
+  for(let i=cur;i<e;i++){
+    if(answers[i]===null){alert('Responda todas as questões desta página antes de continuar.');return;}
+  }
+  if(cur+4>=28){buildReport();return;}
+  cur+=4;
+  renderBlock();
+}
+
+function prevBlock(){
+  if(cur===0)return;
+  cur-=4;
+  renderBlock();
+}
+
+function buildReport(){
+  const sc={D:0,I:0,S:0,C:0};
+  answers.forEach(a=>{if(a)sc[a]++});
+  const pct={};
+  Object.keys(sc).forEach(k=>pct[k]=Math.round(sc[k]/28*100));
+  const sorted=Object.entries(pct).sort((a,b)=>b[1]-a[1]);
+  const P=sorted[0][0];
+  const P2=sorted[1][0];
+  const p=PROF[P];
+  const p2=PROF[P2];
+  const hasBlend=pct[P2]>=20;
+
+  const bars=sorted.map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-lbl" style="color:${BCOLORS[k]}">${PROF[k].name} (${k})</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${BCOLORS[k]}"></div></div>
+      <div class="bar-pct" style="color:${BCOLORS[k]}">${v}%</div>
+    </div>`).join('');
+
+  const strTags=p.strengths.map(s=>`<span class="tag tag-green">${s}</span>`).join('');
+  const chTags=p.challenges.map(c=>`<span class="tag tag-amber">${c}</span>`).join('');
+  const blendTags=hasBlend?p2.strengths.slice(0,2).map(s=>`<span class="tag tag-blue">${s}</span>`).join(''):'';
+
+  const blendNote=hasBlend?`<p style="font-size:13px;color:var(--c-text-2);margin-top:0.5rem">Perfil secundário significativo: <strong style="color:${BCOLORS[P2]}">${p2.name} (${P2})</strong> — ${p2.desc}</p>`:'';
+
+  const html=`
+  <div class="report-header" style="--hc:${p.color}">
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,${BCOLORS.D} 0%,${BCOLORS.I} 33%,${BCOLORS.S} 66%,${BCOLORS.C} 100%)"></div>
+    <h2 style="margin-bottom:4px">Relatório DISC</h2>
+    <div class="report-meta">
+      <strong>${nome}</strong>${cargo?' · '+cargo:''}
+      &nbsp;·&nbsp; ${new Date().toLocaleDateString('pt-BR')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pontuação por dimensão</h2>
+    ${bars}
+  </div>
+
+  <div class="card">
+    <h2>Perfil predominante</h2>
+    <div class="profile-pill" style="background:${p.light};color:${p.dark};border-color:${p.color}">
+      <div class="pill-letter" style="background:${p.color}">${P}</div>
+      ${p.name}${hasBlend?` + ${P2} (perfil combinado)`:''}
+    </div>
+    <p class="desc-text">${p.desc}</p>
+    ${blendNote}
+  </div>
+
+  <div class="card">
+    <h3>Pontos fortes</h3>
+    <div class="tag-row">${strTags}${blendTags}</div>
+    <div class="divider"></div>
+    <h3>Pontos de atenção</h3>
+    <div class="tag-row">${chTags}</div>
+  </div>
+
+  <div class="card">
+    <h3>Ambiente ideal de trabalho</h3>
+    <div class="insight-box">${p.env}</div>
+    <h3 style="margin-top:1rem">Funções e áreas indicadas</h3>
+    <div class="insight-box">${p.roles}</div>
+  </div>
+
+  ${hasBlend?`<div class="card" style="border-left:3px solid ${BCOLORS[P2]}">
+    <h3>Sobre o perfil secundário — ${p2.name} (${P2})</h3>
+    <p class="desc-text">${p2.desc}</p>
+    <div class="insight-box" style="margin-top:0.75rem"><strong>Ambiente ideal:</strong> ${p2.env}</div>
+  </div>`:''}
+
+  <div class="card">
+    <h2>Orientações para entrevista e integração</h2>
+    <h3>Como conduzir a entrevista</h3>
+    <div class="insight-box">${p.interview}</div>
+    <h3 style="margin-top:1rem">Como fazer o onboarding</h3>
+    <div class="insight-box">${p.onboard}</div>
+  </div>
+
+  <div class="card" style="background:var(--c-bg)">
+    <h3>Sobre a metodologia DISC</h3>
+    <p style="font-size:13px;color:var(--c-text-2);line-height:1.75">O modelo DISC foi desenvolvido pelo psicólogo William Moulton Marston (1928) e aprimorado por Walter Clarke na década de 1950. As quatro dimensões — Dominância, Influência, Estabilidade e Conformidade — descrevem padrões de comportamento observáveis, não traços de personalidade fixos. Os resultados indicam tendências comportamentais, não limitações. Cada perfil tem pontos fortes únicos e pode ser muito bem-sucedido em diferentes funções e contextos organizacionais.</p>
+  </div>
+
+  <div class="print-btn-row">
+    <button class="btn" onclick="window.print()" style="margin-right:8px">🖨 Imprimir / Salvar PDF</button>
+    <button class="btn" onclick="location.reload()">↺ Nova avaliação</button>
+  </div>
+
+  <div class="footer-note">
+    Avaliação DISC · Resultados gerados automaticamente com base nas respostas informadas<br>
+    Este relatório é uma ferramenta auxiliar de seleção — complemente com entrevistas e outras avaliações.
+  </div>`;
+
+  document.getElementById('report-out').innerHTML=html;
+  showPage('page-report');
+}
+</script>
+</body>
+</html>
